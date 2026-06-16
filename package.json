@@ -1,0 +1,20 @@
+{
+  "name": "hireready-pk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HireReady PK — Pakistan's AI-powered interview preparation platform",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "seed": "pnpm --filter @hireready/api seed",
+    "dev:api": "pnpm --filter @hireready/api dev",
+    "dev:web": "pnpm --filter @hireready/web dev"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Editor from "@monaco-editor/react";
-import { Code, BookOpen, User, CheckCircle2, XCircle, AlertCircle, Play, Send } from "lucide-react";
+import { Code, BookOpen, User, CircleCheck as CheckCircle2, Circle as XCircle, CircleAlert as AlertCircle, Play, Send } from "lucide-react";
 
 interface CodingProblem {
   problemId: string;
@@ -396,7 +396,7 @@ export default function WrittenStagePage({ params }: { params: { sessionId: stri
                             )}
                           </div>
                         )}
-                      </div>
+                      </CardContent>
                     </Card>
                   )}
                 </div>

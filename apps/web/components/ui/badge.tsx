@@ -4,9 +4,10 @@ export function Badge({
   className,
   variant = "default",
   ...props
-}: React.HTMLAttributes<HTMLSpanElement> & { variant?: "default" | "success" | "warning" | "danger" }) {
+}: React.HTMLAttributes<HTMLSpanElement> & { variant?: "default" | "outline" | "success" | "warning" | "danger" }) {
   const variants = {
     default: "bg-white/10 text-slate-200",
+    outline: "bg-transparent border border-white/20 text-slate-300",
     success: "bg-emerald-500/20 text-emerald-300",
     warning: "bg-amber-500/20 text-amber-300",
     danger: "bg-red-500/20 text-red-300",

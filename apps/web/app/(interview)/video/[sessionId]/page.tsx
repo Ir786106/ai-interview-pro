@@ -8,7 +8,7 @@ import { Navbar } from "@/components/common/Navbar";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Mic, MicOff, Video, Sparkles, MonitorAlert, CheckCircle2, UserCheck, ShieldAlert, Award } from "lucide-react";
+import { Mic, MicOff, Video, Sparkles, Monitor, CircleCheck as CheckCircle2, UserCheck, ShieldAlert, Award } from "lucide-react";
 
 interface Question {
   questionId: string;

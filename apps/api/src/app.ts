@@ -14,6 +14,7 @@ import writtenRoutes from "./routes/written.routes";
 import videoRoutes from "./routes/video.routes";
 import { errorHandler } from "./middleware/errorHandler.middleware";
 import { isGeminiConfigured } from "./services/ai/gemini.service";
+import { getAIProviderStatus } from "./services/ai/ai.service";
 
 dotenv.config();
 
@@ -48,7 +49,7 @@ export function createApp(): Express {
     res.json({
       status: "ok",
       service: "hireready-pk-api",
-      gemini: isGeminiConfigured(),
+      aiProviders: getAIProviderStatus(),
       timestamp: new Date().toISOString(),
     });
   });

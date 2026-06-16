@@ -10,7 +10,6 @@ import vm from "vm";
 // Helper to execute Javascript code safely in a sandbox
 function runJsSandbox(code: string, functionName: string, inputStr: string): { passed: boolean; output: string } {
   try {
-    // Basic formatting of input
     const sandbox = { console: { log: () => {} } };
     const scriptText = `
       ${code}
@@ -60,7 +59,7 @@ export async function generateWritten(req: AuthRequest, res: Response, next: Nex
         description: p.description,
         constraints: p.constraints || [],
         starterCode: p.starterCode,
-        testCases: p.testCases,
+        testCases: p.testCases || [],
         language: "javascript",
         code: p.starterCode?.javascript || "",
         testResults: [],
@@ -98,7 +97,7 @@ export async function generateWritten(req: AuthRequest, res: Response, next: Nex
         description: p.description,
         constraints: p.constraints,
         starterCode: p.starterCode,
-        testCases: p.testCases.filter((tc: any) => !tc.isHidden) // Only show public test cases to frontend
+        testCases: (p.testCases || []).filter((tc: any) => !tc.isHidden)
       })),
       conceptAnswers: session.stages.written.conceptAnswers.map(c => ({
         questionId: c.questionId,
@@ -125,18 +124,21 @@ export async function submitCode(req: AuthRequest, res: Response, next: NextFunc
     const problem = session.stages.written.codingProblems.find((p: any) => p.problemId === problemId);
     if (!problem) return res.status(404).json({ error: "Problem not found" });
 
+    const testCases = problem.testCases || [];
+
     // 1. Run local JS test cases if Javascript
-    let testResults = [];
+    let testResults: any[] = [];
     let passedCount = 0;
 
     if (language.toLowerCase() === "javascript" || language.toLowerCase() === "js") {
-      // Guess function name from title (e.g. "Find Unique Items" -> "uniqueItems", "Valid Parentheses" -> "isValid")
+      // Guess function name from title
       let functionName = "solve";
-      if (problem.title.toLowerCase().includes("unique")) functionName = "uniqueItems";
-      else if (problem.title.toLowerCase().includes("parentheses")) functionName = "isValid";
-      else if (problem.title.toLowerCase().includes("climb")) functionName = "climbStairs";
+      const title = problem.title || "";
+      if (title.toLowerCase().includes("unique")) functionName = "uniqueItems";
+      else if (title.toLowerCase().includes("parentheses")) functionName = "isValid";
+      else if (title.toLowerCase().includes("climb")) functionName = "climbStairs";
 
-      for (const tc of problem.testCases) {
+      for (const tc of testCases) {
         const runRes = runJsSandbox(code, functionName, tc.input);
         const passed = runRes.passed && runRes.output.replace(/"/g, "") === tc.output.replace(/"/g, "");
         if (passed) passedCount++;
@@ -149,8 +151,8 @@ export async function submitCode(req: AuthRequest, res: Response, next: NextFunc
         });
       }
     } else {
-      // Mock passing public test cases for other compiled languages, rely on AI review
-      for (const tc of problem.testCases) {
+      // Mock passing public test cases for other compiled languages
+      for (const tc of testCases) {
         testResults.push({
           input: tc.input,
           expected: tc.output,
@@ -166,8 +168,8 @@ export async function submitCode(req: AuthRequest, res: Response, next: NextFunc
     const prompt = `You are a principal engineer conducting a code review for a ${session.position} role at a software house.
 Review this code submission:
 Language: ${language}
-Problem Name: ${problem.title}
-Problem Description: ${problem.description}
+Problem Name: ${problem.title || "Code Problem"}
+Problem Description: ${problem.description || ""}
 
 Candidate's Code:
 \`\`\`${language}
@@ -197,18 +199,19 @@ Return ONLY a valid JSON object matching this schema:
       aiEvaluation = await aiRouter("evaluate_code", { prompt });
     } catch {
       // Fallback AI evaluation structure
+      const totalTests = testCases.length || 1;
       aiEvaluation = {
         scores: {
-          correctness: Math.round((passedCount / problem.testCases.length) * 10),
+          correctness: Math.round((passedCount / totalTests) * 10),
           timeComplexity: 8,
           spaceComplexity: 8,
           quality: 8,
           edgeCases: 7
         },
-        overallScore: Math.round((passedCount / problem.testCases.length) * 100),
+        overallScore: Math.round((passedCount / totalTests) * 100),
         timeComplexity: "O(n)",
         spaceComplexity: "O(1)",
-        bugs: passedCount < problem.testCases.length ? ["Some test cases failed locally."] : [],
+        bugs: passedCount < testCases.length ? ["Some test cases failed locally."] : [],
         improvements: ["Ensure all boundary inputs are handled."],
         optimizedApproach: "Code seems standard. Double check constraints."
       };
@@ -232,7 +235,7 @@ Return ONLY a valid JSON object matching this schema:
 
 export async function submitWrittenAnswer(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    const { sessionId, questionId, type, answer } = req.body; // type: 'concept' or 'behavioral'
+    const { sessionId, questionId, type, answer } = req.body;
     const session = await Session.findOne({ _id: sessionId, userId: req.user!._id });
     if (!session?.stages.written) return res.status(404).json({ error: "Session or written stage not found" });
 
@@ -241,7 +244,7 @@ export async function submitWrittenAnswer(req: AuthRequest, res: Response, next:
       if (!q) return res.status(404).json({ error: "Concept question not found" });
 
       const prompt = `You are grading a developer candidate's written conceptual answer.
-Question: ${q.question}
+Question: ${q.question || ""}
 Expected Keywords to see: ${q.expectedKeywords?.join(", ") || "none"}
 Candidate's Answer:
 "${answer}"
@@ -270,7 +273,7 @@ Return ONLY valid JSON:
       if (!q) return res.status(404).json({ error: "Behavioral question not found" });
 
       const prompt = `You are an HR manager grading a software engineer candidate's behavioral answer.
-Question: ${q.question}
+Question: ${q.question || ""}
 Candidate's Answer:
 "${answer}"
 

@@ -29,6 +29,11 @@ export interface IAptitudeStage {
 export interface IWrittenStage {
   codingProblems: Array<{
     problemId: string;
+    title?: string;
+    description?: string;
+    constraints?: string[];
+    starterCode?: Record<string, string>;
+    testCases?: Array<{ input: string; output: string; isHidden: boolean }>;
     language: string;
     code: string;
     testResults: unknown[];
@@ -38,11 +43,21 @@ export interface IWrittenStage {
   }>;
   conceptAnswers: Array<{
     questionId: string;
+    question?: string;
+    topic?: string;
+    expectedKeywords?: string[];
     answer: string;
     aiEvaluation: unknown;
     score: number;
   }>;
-  behavioralAnswers: unknown[];
+  behavioralAnswers: Array<{
+    questionId: string;
+    question?: string;
+    topic?: string;
+    answer: string;
+    aiEvaluation: unknown;
+    score: number;
+  }>;
   overallScore?: number;
   completedAt?: Date;
 }
@@ -54,6 +69,7 @@ export interface IVideoStage {
     transcript: string;
     durationSecs: number;
     aiEvaluation: unknown;
+    score?: number;
   }>;
   monitoringData: {
     avgEyeContactScore: number;
